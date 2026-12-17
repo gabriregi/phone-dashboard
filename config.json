@@ -1,0 +1,17 @@
+{
+  "port": 8765,
+  "buttons": [
+    {"id": "play",    "label": "Play / Pausa", "icon": "play",     "type": "keys", "keys": ["play_pause"]},
+    {"id": "prev",    "label": "Precedente",   "icon": "prev",     "type": "keys", "keys": ["prev"]},
+    {"id": "next",    "label": "Successiva",   "icon": "next",     "type": "keys", "keys": ["next"]},
+    {"id": "mute",    "label": "Muto",         "icon": "mute",     "type": "keys", "keys": ["mute"]},
+    {"id": "vdown",   "label": "Volume −", "icon": "voldown", "type": "keys", "keys": ["vol_down"]},
+    {"id": "vup",     "label": "Volume +",     "icon": "volup",    "type": "keys", "keys": ["vol_up"]},
+    {"id": "shot",    "label": "Screenshot",   "icon": "camera",   "type": "keys", "keys": ["win", "shift", "s"]},
+    {"id": "lock",    "label": "Blocca PC",    "icon": "lock",     "type": "lock"},
+    {"id": "notion",  "label": "Notion",       "icon": "note",     "type": "open", "target": "https://www.notion.so"},
+    {"id": "cal",     "label": "Calendario",   "icon": "calendar", "type": "open", "target": "https://calendar.google.com"},
+    {"id": "spotify", "label": "Spotify",      "icon": "music",    "type": "open", "target": "spotify:"},
+    {"id": "files",   "label": "Cartella utente", "icon": "folder", "type": "open", "target": "~"}
+  ]
+}

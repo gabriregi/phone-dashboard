@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test</title>
+<style>
+body{margin:0;padding:16px;background:#0e0e0f;color:#ececec;font:16px -apple-system,system-ui,sans-serif}
+h1{color:#D97757;font-size:28px;margin:0 0 10px}
+p{margin:6px 0;line-height:1.4;word-break:break-all}
+.ok{color:#7ee787}.ko{color:#ff7b72}
+</style>
+</head>
+<body>
+<h1>HTML ok</h1>
+<p id="js" class="ko">JS non eseguito</p>
+<p id="size"></p>
+<p id="ua"></p>
+<p id="feat"></p>
+<script>
+try{
+  var j=document.getElementById('js'); j.textContent='JS ok'; j.className='ok';
+  document.getElementById('size').textContent='Finestra: '+innerWidth+' x '+innerHeight+' ('+(innerWidth>innerHeight?'orizzontale':'verticale')+')';
+  document.getElementById('ua').textContent=navigator.userAgent;
+  var t=[['dvh','height','100dvh'],['inset','inset','0'],['clamp','width','clamp(1px,2vw,3px)'],['min()','width','min(1px,2px)'],['gap','gap','4px'],['env()','padding','env(safe-area-inset-top)'],['scroll-snap','scroll-snap-type','x mandatory']];
+  document.getElementById('feat').textContent=t.map(function(x){return x[0]+': '+(window.CSS&&CSS.supports(x[1],x[2])?'si':'NO')}).join(' | ')+' | fetch: '+(window.fetch?'si':'NO')+' | wakeLock: '+(navigator.wakeLock?'si':'NO');
+  fetch('/api/stats').then(function(r){return r.json()}).then(function(s){document.getElementById('js').textContent='JS ok, API ok (CPU '+Math.round(s.cpu)+'%)'}).catch(function(e){document.getElementById('js').textContent='JS ok, ma API non raggiungibile: '+e;});
+}catch(e){document.body.insertAdjacentHTML('beforeend','<p class="ko">Errore: '+e+'</p>')}
+</script>
+</body>
+</html>

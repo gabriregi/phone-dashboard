@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Desk">
+<meta name="theme-color" content="#0e0e0f">
+<title>Desk</title>
+<style>
+:root{
+  --bg:#0e0e0f; --card:#161617; --line:#262628; --fg:#ececec; --dim:#8a8a8f;
+  --accent:#D97757; --warn:#e5534b;
+  --font:-apple-system,"SF Pro Display",system-ui,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:var(--font);overflow:hidden;overscroll-behavior:none}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;
+  padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  transition:transform 2s ease}
+/* barra superiore */
+header{display:flex;align-items:center;justify-content:space-between;height:34px;flex:none}
+nav{display:flex;gap:4px}
+nav button{background:none;border:0;color:var(--dim);font:500 13px var(--font);letter-spacing:.06em;text-transform:uppercase;
+  padding:7px 12px;border-radius:999px;transition:color .2s,background .2s}
+nav button.on{color:var(--fg);background:var(--card)}
+#conn{width:8px;height:8px;border-radius:50%;background:var(--accent);transition:background .3s}
+#conn.off{background:var(--warn)}
+/* pager a scorrimento */
+#pager{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+#pager::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:6px 2px 4px;overflow-y:auto;scrollbar-width:none}
+.page::-webkit-scrollbar{display:none}
+/* HOME */
+.home{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:stretch}
+.home>*{margin:auto 0}
+#time{font-size:min(31vh,23vw);font-weight:200;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+#time i{font-style:normal;color:var(--accent)}
+#date{margin-top:8px;font-size:clamp(14px,4.2vh,19px);color:var(--dim);text-transform:capitalize}
+.side{display:flex;flex-direction:column;gap:10px}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.mini div{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.mini b{font-size:20px;font-weight:500;color:var(--fg);letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+.bar{display:block;height:4px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}
+.bar u{display:block;height:100%;width:0;background:var(--accent);border-radius:4px;transition:width .6s ease}
+.note{font-size:12px;color:var(--dim);text-align:center;padding-top:2px}
+/* SISTEMA */
+.sys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;height:100%}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 10px;display:flex;flex-direction:column;min-width:0}
+.tile .lab{font-size:12px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
+.tile .val{margin-top:6px;font-size:clamp(26px,9vh,40px);font-weight:300;letter-spacing:-.02em;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile .val.hot{color:var(--warn)}
+.tile .sub{margin-top:2px;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile svg{margin-top:auto;width:100%;height:46%;min-height:44px;color:var(--accent);overflow:visible}
+/* CONTROLLI */
+.ctl{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(84px,1fr);gap:10px;height:100%}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:18px;color:var(--fg);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;font:500 12px var(--font);letter-spacing:.04em;transition:transform .08s,background .15s,border-color .15s}
+.btn svg{width:26px;height:26px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn:active,.btn.hit{transform:scale(.95);background:#1d1d1f;border-color:var(--accent)}
+.btn.err{border-color:var(--warn)}
+#toast{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--card);
+  border:1px solid var(--warn);color:var(--fg);font-size:12px;padding:8px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* anti burn-in: velo che si accende dopo inattività */
+#dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.5s}
+#dim.on{opacity:.75;pointer-events:auto}
+/* schermi bassi (Safari con barra): compatta tutto */
+@media (max-height:340px){
+  .mini{padding:7px 12px}.side{gap:6px}.note{display:none}
+  .ctl{grid-auto-rows:minmax(60px,1fr);gap:8px}.btn{gap:4px}.btn svg{width:22px;height:22px}
+  .tile{padding:10px 12px 8px}
+}
+/* portrait */
+#rot{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);align-items:center;justify-content:center;color:var(--fg);font-size:20px;text-align:center;padding:30px;z-index:9}
+@media (orientation:portrait){#rot{display:flex}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <nav id="tabs">
+      <button data-i="0" class="on">Home</button>
+      <button data-i="1">Sistema</button>
+      <button data-i="2">Controlli</button>
+    </nav>
+    <span id="conn" title="connessione al PC"></span>
+  </header>
+
+  <main id="pager">
+    <section class="page home">
+      <div>
+        <div id="time">--<i>:</i>--</div>
+        <div id="date">&nbsp;</div>
+      </div>
+      <div class="side">
+        <div class="mini"><div>CPU <b id="h-cpu">–</b></div><span class="bar"><u id="h-cpu-b"></u></span></div>
+        <div class="mini"><div>RAM <b id="h-ram">–</b></div><span class="bar"><u id="h-ram-b"></u></span></div>
+        <div class="mini"><div>Rete <b id="h-net">–</b></div></div>
+        <div class="note">Task di oggi · in arrivo con Notion</div>
+      </div>
+    </section>
+
+    <section class="page"><div class="sys" id="sys"></div></section>
+    <section class="page"><div class="ctl" id="ctl"></div></section>
+  </main>
+</div>
+<div id="dim"></div>
+<div id="rot">Ruota il telefono in orizzontale</div>
+<div id="toast"></div>
+
+<script>
+window.addEventListener('error', e => { const t = document.getElementById('toast'); t.textContent = 'JS: ' + e.message; t.classList.add('on'); });
+const $ = s => document.querySelector(s);
+const ICONS = {
+  play:'<path d="M8 5v14l11-7z"/>',
+  next:'<path d="M5 5l9 7-9 7zM18 5v14"/>',
+  prev:'<path d="M19 5l-9 7 9 7zM6 5v14"/>',
+  mute:'<path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"/>',
+  voldown:'<path d="M4 9v6h4l5 4V5L8 9zM16.5 9.5a4 4 0 010 5"/>',
+  volup:'<path d="M4 9v6h4l5 4V5L8 9zM16.5 9.5a4 4 0 010 5M19 7a8 8 0 010 10"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  note:'<path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/>',
+  calendar:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  music:'<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>',
+  folder:'<path d="M3 7h6l2 2h10v10H3z"/>'
+};
+
+/* ---------- pager / tab ---------- */
+const pager = $('#pager'), tabs = [...document.querySelectorAll('#tabs button')];
+function syncTabs(){
+  const i = Math.round(pager.scrollLeft / pager.clientWidth);
+  tabs.forEach((b, k) => b.classList.toggle('on', k === i));
+}
+pager.addEventListener('scroll', syncTabs, {passive:true});
+tabs.forEach(b => b.onclick = () => pager.scrollTo({left: b.dataset.i * pager.clientWidth, behavior:'smooth'}));
+
+/* ---------- orologio ---------- */
+function tick(){
+  const d = new Date();
+  const h = String(d.getHours()).padStart(2,'0'), m = String(d.getMinutes()).padStart(2,'0');
+  $('#time').innerHTML = h + '<i>:</i>' + m;
+  $('#date').textContent = d.toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long'});
+}
+tick(); setInterval(tick, 1000);
+
+/* ---------- statistiche ---------- */
+const HIST = 60;
+const hist = {cpu:[], ram:[], gpu:[], net:[]};
+const push = (k, v) => { const a = hist[k]; a.push(v); if (a.length > HIST) a.shift(); };
+const fmtRate = b => b >= 1048576 ? (b/1048576).toFixed(1)+' MB/s' : b >= 1024 ? Math.round(b/1024)+' KB/s' : Math.round(b)+' B/s';
+
+const TILES = [
+  {k:'cpu', lab:'CPU'}, {k:'ram', lab:'RAM'}, {k:'gpu', lab:'GPU'}, {k:'net', lab:'Rete'}
+];
+$('#sys').innerHTML = TILES.map(t =>
+  `<div class="tile" id="t-${t.k}"><div class="lab">${t.lab}</div><div class="val">–</div><div class="sub">&nbsp;</div>` +
+  `<svg viewBox="0 0 100 30" preserveAspectRatio="none"><polygon fill="currentColor" opacity=".12"/><polyline fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg></div>`
+).join('');
+
+function spark(k, max){
+  const a = hist[k]; if (!a.length) return;
+  const m = max || Math.max(...a, 1);
+  const step = 100 / (HIST - 1), off = (HIST - a.length) * step;
+  const pts = a.map((v, i) => `${(off + i*step).toFixed(1)},${(29 - Math.min(v/m,1)*27).toFixed(1)}`).join(' ');
+  const svg = $('#t-'+k+' svg');
+  svg.querySelector('polyline').setAttribute('points', pts);
+  svg.querySelector('polygon').setAttribute('points', `${off},30 ${pts} 100,30`);
+}
+function setTile(k, val, sub, hot){
+  const t = $('#t-'+k);
+  const v = t.querySelector('.val'); v.textContent = val; v.classList.toggle('hot', !!hot);
+  t.querySelector('.sub').textContent = sub;
+}
+function update(s){
+  push('cpu', s.cpu); push('ram', s.ram);
+  push('net', s.net_down);
+  setTile('cpu', Math.round(s.cpu)+'%', s.cores+' thread', s.cpu > 85);
+  setTile('ram', Math.round(s.ram)+'%', s.ram_used.toFixed(1)+' / '+s.ram_total.toFixed(0)+' GB', s.ram > 85);
+  if (s.gpu !== null){
+    push('gpu', s.gpu);
+    setTile('gpu', Math.round(s.gpu)+'%', Math.round(s.gpu_temp)+'°C · '+s.gpu_mem_used.toFixed(1)+' / '+s.gpu_mem_total.toFixed(0)+' GB', s.gpu > 90 || s.gpu_temp > 85);
+    $('#t-gpu .lab').textContent = 'GPU';
+  } else {
+    push('gpu', s.disk);
+    setTile('gpu', Math.round(s.disk)+'%', 'occupato', s.disk > 92);
+    $('#t-gpu .lab').textContent = 'Disco';
+  }
+  setTile('net', fmtRate(s.net_down), '↑ '+fmtRate(s.net_up));
+  spark('cpu', 100); spark('ram', 100); spark('gpu', 100); spark('net', Math.max(Math.max(...hist.net), 102400));
+  // home
+  $('#h-cpu').textContent = Math.round(s.cpu)+'%'; $('#h-cpu-b').style.width = s.cpu+'%';
+  $('#h-ram').textContent = Math.round(s.ram)+'%'; $('#h-ram-b').style.width = s.ram+'%';
+  $('#h-net').textContent = '↓ '+fmtRate(s.net_down);
+}
+async function poll(){
+  try{
+    const r = await fetch('/api/stats', {cache:'no-store'});
+    update(await r.json()); $('#conn').classList.remove('off');
+  }catch(e){ $('#conn').classList.add('off'); }
+  setTimeout(poll, 1000);
+}
+poll();
+
+/* ---------- controlli ---------- */
+let toastT;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+async function loadButtons(){
+  try{
+    const list = await (await fetch('/api/buttons')).json();
+    $('#ctl').innerHTML = list.map(b =>
+      `<button class="btn" data-id="${b.id}"><svg viewBox="0 0 24 24">${ICONS[b.icon] || ICONS.globe}</svg>${b.label}</button>`).join('');
+    document.querySelectorAll('.btn').forEach(el => el.onclick = async () => {
+      el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 140);
+      try{
+        const r = await fetch('/api/action', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:el.dataset.id})});
+        const j = await r.json();
+        if (!j.ok){ el.classList.add('err'); setTimeout(() => el.classList.remove('err'), 800); toast(j.error || 'Errore'); }
+      }catch(e){ toast('PC non raggiungibile'); }
+    });
+  }catch(e){ setTimeout(loadButtons, 2000); }
+}
+loadButtons();
+
+/* ---------- schermo acceso, velo anti burn-in, pixel shift ---------- */
+let lock = null;
+async function wake(){ try{ if ('wakeLock' in navigator) lock = await navigator.wakeLock.request('screen'); }catch(e){} }
+wake(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
+
+const DIM_AFTER = 120000; let idleT;
+const dim = $('#dim');
+function resetIdle(){ clearTimeout(idleT); idleT = setTimeout(() => dim.classList.add('on'), DIM_AFTER); }
+dim.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); dim.classList.remove('on'); resetIdle(); });
+['pointerdown','touchstart','scroll'].forEach(ev => document.addEventListener(ev, resetIdle, {passive:true, capture:true}));
+resetIdle();
+setInterval(() => { $('#app').style.transform = `translate(${Math.round(Math.random()*6-3)}px,${Math.round(Math.random()*6-3)}px)`; }, 60000);
+</script>
+</body>
+</html>
